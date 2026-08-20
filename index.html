@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Product Development Dashboard</title>
+<style>
+:root{
+  --bg:#f7f9fc;
+  --surface:#ffffff;
+  --surface-2:#f1f5f9;
+  --text:#263238;
+  --muted:#7b8794;
+  --line:#e7ebf0;
+  --blue:#b9d9f5;
+  --blue-deep:#5b8fb9;
+  --lav:#d9cff3;
+  --lav-deep:#8067b3;
+  --green:#c8e7d3;
+  --green-deep:#4f8d67;
+  --peach:#f5d5c3;
+  --peach-deep:#b87555;
+  --yellow:#f4e5af;
+  --yellow-deep:#9b8230;
+  --rose:#efcbd4;
+  --rose-deep:#a45e70;
+  --shadow:0 8px 26px rgba(48,63,80,.07);
+  --radius:16px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;font-size:14px}
+h1,h2,h3,h4,.brand,.nav-item,.kpi-value{font-family:Tahoma,Arial,sans-serif}
+button,input,select{font:inherit}
+.app{display:flex;min-height:100vh}
+.sidebar{
+  width:245px;background:#fff;border-right:1px solid var(--line);
+  padding:24px 16px;position:fixed;top:0;bottom:0;left:0;z-index:20;
+}
+.brand{font-size:19px;font-weight:700;padding:4px 10px 26px}
+.brand span{display:block;font-family:Arial;font-size:11px;font-weight:400;color:var(--muted);margin-top:5px}
+.nav-title{font-size:10px;text-transform:uppercase;color:#a1aab5;letter-spacing:1px;padding:0 12px 8px}
+.nav-item{
+  width:100%;border:0;background:transparent;text-align:left;padding:12px;
+  margin:3px 0;border-radius:11px;color:#66727d;cursor:pointer;font-size:13px;
+}
+.nav-item:hover{background:#f5f7fa}
+.nav-item.active{background:#edf4fb;color:#47769c;font-weight:700}
+.main{margin-left:245px;width:calc(100% - 245px);padding:26px 30px 40px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.page-title h1{font-size:24px;margin:0 0 5px}
+.page-title p{margin:0;color:var(--muted)}
+.top-actions{display:flex;gap:9px;align-items:center}
+.btn{
+  border:1px solid var(--line);background:#fff;color:#56616d;border-radius:10px;
+  padding:9px 13px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.02)
+}
+.btn:hover{background:#f8fafc}
+.status-dot{width:8px;height:8px;border-radius:50%;background:#70b88b;display:inline-block;margin-right:6px}
+.section{display:none}.section.active{display:block}
+.grid-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.kpi{padding:18px;min-height:125px;position:relative;overflow:hidden}
+.kpi:after{content:"";position:absolute;width:90px;height:90px;border-radius:50%;right:-25px;top:-25px;opacity:.5}
+.kpi.blue:after{background:var(--blue)} .kpi.green:after{background:var(--green)}
+.kpi.lav:after{background:var(--lav)} .kpi.peach:after{background:var(--peach)}
+.kpi-label{color:var(--muted);font-size:12px;margin-bottom:12px}
+.kpi-value{font-size:30px;font-weight:700;position:relative;z-index:1}
+.kpi-sub{font-size:11px;color:var(--muted);margin-top:8px;position:relative;z-index:1}
+.section-head{display:flex;justify-content:space-between;align-items:end;margin:24px 0 13px}
+.section-head h2{font-size:17px;margin:0}
+.section-head p{margin:4px 0 0;color:var(--muted);font-size:12px}
+.filters{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}
+.select,.search{
+  background:#fff;border:1px solid var(--line);border-radius:9px;padding:9px 11px;color:#5f6b76;outline:none
+}
+.search{min-width:220px}
+.tabs{display:flex;gap:5px;border-bottom:1px solid var(--line);margin-bottom:13px}
+.tab{border:0;background:transparent;padding:10px 14px;color:#7b8794;cursor:pointer;border-bottom:2px solid transparent}
+.tab.active{color:#4f789b;border-bottom-color:#8fb9d8;font-weight:700}
+.table-wrap{overflow:auto;background:#fff;border:1px solid var(--line);border-radius:14px}
+table{width:100%;border-collapse:collapse;min-width:900px}
+th{background:#f8fafc;color:#7a8691;font-size:11px;font-weight:700;text-align:left;padding:12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:12px;border-bottom:1px solid #eef1f4;vertical-align:middle}
+tbody tr{cursor:pointer}tbody tr:hover{background:#fbfcfe}
+.badge{display:inline-flex;align-items:center;border-radius:20px;padding:4px 8px;font-size:10px;font-weight:700;white-space:nowrap}
+.badge.high{background:#f7e1e5;color:var(--rose-deep)}
+.badge.medium{background:#f8edc7;color:var(--yellow-deep)}
+.badge.low{background:#e2f1e7;color:var(--green-deep)}
+.badge.progress{background:#e2effa;color:#5680a4}
+.badge.done{background:#e4f2e8;color:#538463}
+.badge.hold{background:#f8e7db;color:#ad7353}
+.muted{color:var(--muted)}
+.project-name{font-weight:700;color:#34414c}.project-id{font-size:10px;color:#98a2ad;margin-top:3px}
+.task-list{max-width:270px;line-height:1.5}
+.progress{width:100px;height:7px;background:#edf0f3;border-radius:8px;overflow:hidden}
+.progress i{display:block;height:100%;background:#9fc6e4;border-radius:8px}
+.detail-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.info{padding:14px}.info label{display:block;color:#9aa4ae;font-size:10px;text-transform:uppercase;margin-bottom:6px}.info strong{font-size:13px}
+.timeline{padding:18px}
+.timeline-row{display:flex;align-items:flex-start;gap:0;overflow:auto;padding:12px 4px 6px}
+.phase{min-width:110px;text-align:center;position:relative}
+.phase:not(:last-child):after{content:"";position:absolute;top:13px;left:55%;width:90%;height:2px;background:#e3e8ed}
+.phase-dot{width:28px;height:28px;border-radius:50%;background:#edf0f3;color:#89939d;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-size:10px;position:relative;z-index:2}
+.phase.done .phase-dot{background:var(--green);color:var(--green-deep)}
+.phase.current .phase-dot{background:var(--blue);color:var(--blue-deep);box-shadow:0 0 0 4px #edf5fb}
+.phase-name{font-size:10px;color:#7d8892;line-height:1.3}
+.phase.current .phase-name{color:#4f789b;font-weight:700}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(35,45,55,.28);z-index:50;padding:28px;overflow:auto}
+.modal{background:#fff;max-width:1180px;margin:auto;border-radius:20px;box-shadow:0 20px 60px rgba(30,45,60,.18);padding:24px}
+.modal-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px}
+.modal-head h2{margin:0;font-size:20px}.close{border:0;background:#f3f5f7;border-radius:9px;width:34px;height:34px;cursor:pointer}
+.pic-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.pic-card{padding:17px}.pic-card h3{margin:0;font-size:15px}.pic-meta{display:flex;gap:10px;margin:8px 0 14px;color:var(--muted);font-size:11px}.mini-stat{background:#f7f9fb;border-radius:10px;padding:9px;text-align:center;flex:1}.mini-stat b{display:block;font-size:17px;color:#4d5a66;margin-bottom:2px}
+.project-mini{border-top:1px solid var(--line);padding:10px 0;cursor:pointer}.project-mini:hover{background:#fafbfd}.project-mini-top{display:flex;justify-content:space-between;gap:8px}.project-mini-name{font-weight:700;font-size:12px}.project-mini-sub{font-size:10px;color:var(--muted);margin-top:4px}
+.empty{text-align:center;padding:35px;color:var(--muted)}
+.loading{position:fixed;inset:0;background:rgba(255,255,255,.72);display:flex;align-items:center;justify-content:center;z-index:100}
+.loader{background:#fff;border:1px solid var(--line);padding:18px 24px;border-radius:13px;box-shadow:var(--shadow)}
+.spinner{display:inline-block;width:15px;height:15px;border:2px solid #dce7f0;border-top-color:#79a8cb;border-radius:50%;animation:spin .7s linear infinite;vertical-align:-3px;margin-right:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;right:25px;bottom:25px;background:#263238;color:#fff;padding:11px 15px;border-radius:10px;display:none;z-index:120;font-size:12px}
+@media(max-width:900px){
+  .sidebar{width:200px}.main{margin-left:200px;width:calc(100% - 200px);padding:20px}
+  .grid-kpi{grid-template-columns:repeat(2,1fr)}.detail-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:650px){
+  .sidebar{position:static;width:100%;height:auto;border-right:0;border-bottom:1px solid var(--line);display:flex;gap:5px;padding:10px;overflow:auto}
+  .brand,.nav-title{display:none}.nav-item{min-width:max-content}.app{display:block}.main{margin:0;width:100%;padding:16px}.grid-kpi{grid-template-columns:1fr 1fr}.topbar{align-items:flex-start}.top-actions .btn span{display:none}.pic-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">PROJECT HUB<span>Product Development Dashboard</span></div>
+    <div class="nav-title">Navigation</div>
+    <button class="nav-item active" data-section="overview">01&nbsp;&nbsp; Tổng quan</button>
+    <button class="nav-item" data-section="projects">02&nbsp;&nbsp; Chi tiết dự án</button>
+    <button class="nav-item" data-section="pic">03&nbsp;&nbsp; Theo PIC-RD</button>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="page-title">
+        <h1 id="pageTitle">Tổng quan dự án</h1>
+        <p id="pageDesc">Theo dõi nhanh tình trạng và mức độ ưu tiên của toàn bộ portfolio.</p>
+      </div>
+      <div class="top-actions">
+        <span class="muted" id="lastUpdated">Chưa tải dữ liệu</span>
+        <button class="btn" id="refreshBtn">↻ <span>Làm mới</span></button>
+      </div>
+    </div>
+
+    <section id="overview" class="section active">
+      <div class="grid-kpi">
+        <div class="card kpi blue"><div class="kpi-label">TỔNG SỐ DỰ ÁN</div><div class="kpi-value" id="kTotal">—</div><div class="kpi-sub">Tất cả dự án trong 01_Project</div></div>
+        <div class="card kpi green"><div class="kpi-label">IN PROGRESS / DONE</div><div class="kpi-value" id="kProgressDone">—</div><div class="kpi-sub" id="kProgressDoneSub">Đang thực hiện / hoàn thành</div></div>
+        <div class="card kpi lav"><div class="kpi-label">DỰ ÁN ƯU TIÊN</div><div class="kpi-value" id="kHigh">—</div><div class="kpi-sub">Priority = High</div></div>
+        <div class="card kpi peach"><div class="kpi-label">TASK QUÁ HẠN</div><div class="kpi-value" id="kOverdue">—</div><div class="kpi-sub">Task chưa hoàn thành và quá ngày KH</div></div>
+      </div>
+
+      <div class="section-head"><div><h2>Tình hình portfolio</h2><p>Phân bổ dự án theo trạng thái và mức độ ưu tiên.</p></div></div>
+      <div class="detail-grid">
+        <div class="card info"><label>In Progress</label><strong id="ovInProgress">—</strong></div>
+        <div class="card info"><label>Done</label><strong id="ovDone">—</strong></div>
+        <div class="card info"><label>High Priority</label><strong id="ovHigh">—</strong></div>
+        <div class="card info"><label>Launch ≤ 30 ngày</label><strong id="ovLaunch">—</strong></div>
+      </div>
+      <div class="card" style="padding:18px">
+        <div class="section-head" style="margin-top:0"><div><h2>Trạng thái dự án</h2></div></div>
+        <div id="statusBars"></div>
+      </div>
+    </section>
+
+    <section id="projects" class="section">
+      <div class="section-head"><div><h2>Chi tiết dự án</h2><p>Chọn view để theo dõi các nhóm dự án cần quan tâm.</p></div></div>
+      <div class="tabs">
+        <button class="tab active" data-tab="high">Dự án ưu tiên</button>
+        <button class="tab" data-tab="2026">Dự án 2026</button>
+        <button class="tab" data-tab="2027">Dự án 2027</button>
+      </div>
+      <div class="filters">
+        <input id="projectSearch" class="search" placeholder="Tìm Project ID, tên dự án, Model...">
+        <select id="categoryFilter" class="select"><option value="">Tất cả Category</option></select>
+        <select id="picFilter" class="select"><option value="">Tất cả PIC-RD</option></select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>PROJECT</th><th>CATEGORY</th><th>MODEL</th><th>GIAI ĐOẠN HIỆN TẠI</th><th>PIC-RD</th><th>PIC-MH</th><th>PIC-QC</th><th>TASK ĐANG THỰC HIỆN</th><th>STATUS</th><th>PROGRESS</th>
+          </tr></thead>
+          <tbody id="projectTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="pic" class="section">
+      <div class="section-head"><div><h2>Dự án theo PIC-RD</h2><p>Phân bổ workload dự án và task theo từng RD.</p></div></div>
+      <div class="filters">
+        <select id="picPersonFilter" class="select"><option value="">Tất cả RD</option></select>
+      </div>
+      <div id="picGrid" class="pic-grid"></div>
+    </section>
+  </main>
+</div>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <div class="modal-head">
+      <div><h2 id="modalTitle">Chi tiết dự án</h2><div class="muted" id="modalId"></div></div>
+      <button class="close" id="closeModal">×</button>
+    </div>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<div class="loading" id="loading"><div class="loader"><span class="spinner"></span>Đang tải dữ liệu...</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbwHW9zMf1kVk52YZHB8Zwcnm4FEmS-GJTciwZamG7xV2oj0na-chgMWPQeReBa94X8GqQ/exec";
+
+let DATA = {projects:[], tasks:[], phases:[], dashboard:{}, picSummary:[]};
+let currentTab = "high";
+
+const $ = id => document.getElementById(id);
+
+function esc(v){
+  return String(v ?? "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
+}
+function fmtDate(v){
+  if(!v) return "—";
+  const d = new Date(v);
+  if(isNaN(d)) return esc(v);
+  return d.toLocaleDateString("vi-VN");
+}
+function statusClass(s){
+  const x=(s||"").toLowerCase();
+  if(x.includes("done")||x.includes("completed")||x.includes("hoàn thành")) return "done";
+  if(x.includes("hold")||x.includes("tạm")) return "hold";
+  return "progress";
+}
+function priorityClass(s){
+  const x=(s||"").toLowerCase();
+  if(x==="high") return "high";
+  if(x==="medium") return "medium";
+  return "low";
+}
+function showToast(msg){
+  $("toast").textContent=msg;$("toast").style.display="block";
+  setTimeout(()=>{$("toast").style.display="none"},2600);
+}
+
+async function loadData(){
+  $("loading").style.display="flex";
+  try{
+    const res=await fetch(API_URL,{
+      method:"POST",
+      headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify({action:"getDashboardData"})
+    });
+    const data=await res.json();
+    if(!data.success) throw new Error(data.error||"API trả về lỗi");
+    DATA=data;
+    renderAll();
+    $("lastUpdated").innerHTML='<span class="status-dot"></span>'+esc(data.updatedAt||"Vừa cập nhật");
+  }catch(err){
+    console.error(err);
+    showToast("Không thể tải dữ liệu: "+err.message);
+  }finally{
+    $("loading").style.display="none";
+  }
+}
+
+function renderAll(){
+  const d=DATA.dashboard||{};
+  $("kTotal").textContent=d.totalProjects??0;
+  $("kProgressDone").textContent=(d.inProgressProjects??0)+" / "+(d.doneProjects??0);
+  $("kProgressDoneSub").textContent="In Progress / Done";
+  $("kHigh").textContent=d.highPriorityProjects??0;
+  $("kOverdue").textContent=d.overdueTaskCount??0;
+  $("ovInProgress").textContent=d.inProgressProjects??0;
+  $("ovDone").textContent=d.doneProjects??0;
+  $("ovHigh").textContent=d.highPriorityProjects??0;
+  $("ovLaunch").textContent=d.upcomingLaunchCount??0;
+  renderStatusBars(d.status||{});
+  populateFilters();
+  renderProjects();
+  renderPIC();
+}
+
+function renderStatusBars(status){
+  const entries=Object.entries(status);
+  const max=Math.max(...entries.map(x=>x[1]),1);
+  $("statusBars").innerHTML=entries.length?entries.map(([name,count])=>{
+    const pct=Math.round(count/max*100);
+    return `<div style="display:grid;grid-template-columns:150px 1fr 45px;gap:12px;align-items:center;margin:12px 0">
+      <div style="font-size:12px;color:#65717c">${esc(name)}</div>
+      <div class="progress" style="width:100%;height:9px"><i style="width:${pct}%"></i></div>
+      <b style="font-size:12px">${count}</b>
+    </div>`;
+  }).join(""):'<div class="empty">Chưa có dữ liệu</div>';
+}
+
+function populateFilters(){
+  const cats=[...new Set(DATA.projects.map(p=>p.category).filter(Boolean))].sort();
+  const pics=[...new Set(DATA.projects.map(p=>p.picRD).filter(Boolean))].sort();
+  $("categoryFilter").innerHTML='<option value="">Tất cả Category</option>'+cats.map(x=>`<option>${esc(x)}</option>`).join("");
+  $("picFilter").innerHTML='<option value="">Tất cả PIC-RD</option>'+pics.map(x=>`<option>${esc(x)}</option>`).join("");
+  $("picPersonFilter").innerHTML='<option value="">Tất cả RD</option>'+pics.map(x=>`<option>${esc(x)}</option>`).join("");
+}
+
+function getProjectsForTab(){
+  let ps=DATA.projects||[];
+  if(currentTab==="high") ps=ps.filter(p=>(p.priority||"").toLowerCase()==="high");
+  if(currentTab==="2026") ps=ps.filter(p=>/^PT2026/i.test(p.projectId||""));
+  if(currentTab==="2027") ps=ps.filter(p=>/^PT2027/i.test(p.projectId||""));
+  const cat=$("categoryFilter").value, pic=$("picFilter").value, q=$("projectSearch").value.toLowerCase().trim();
+  if(cat) ps=ps.filter(p=>p.category===cat);
+  if(pic) ps=ps.filter(p=>p.picRD===pic);
+  if(q) ps=ps.filter(p=>[p.projectId,p.projectName,p.model,p.category,p.picRD,p.picMH,p.picQC].join(" ").toLowerCase().includes(q));
+  return ps;
+}
+
+function renderProjects(){
+  const ps=getProjectsForTab();
+  $("projectTable").innerHTML=ps.length?ps.map(p=>{
+    const active=(p.activeTaskList||[]).slice(0,3);
+    const taskText=active.length?active.map(x=>esc(x)).join("<br>")+(p.activeTaskCount>3?`<br><span class="muted">+ ${p.activeTaskCount-3} task khác</span>`:""):"<span class='muted'>Không có task đang thực hiện</span>";
+    return `<tr onclick="openProject('${esc(p.projectId)}')">
+      <td><div class="project-name">${esc(p.projectName||"—")}</div><div class="project-id">${esc(p.projectId)}</div></td>
+      <td>${esc(p.category||"—")}</td>
+      <td>${esc(p.model||"—")}</td>
+      <td><span class="badge progress">${esc(p.currentPhase||"Chưa xác định")}</span></td>
+      <td>${esc(p.picRD||"—")}</td><td>${esc(p.picMH||"—")}</td><td>${esc(p.picQC||"—")}</td>
+      <td><div class="task-list">${taskText}</div></td>
+      <td><span class="badge ${statusClass(p.status)}">${esc(p.status||"Chưa cập nhật")}</span></td>
+      <td><div style="display:flex;align-items:center;gap:7px"><div class="progress"><i style="width:${Math.min(100,p.progress||0)}%"></i></div><span style="font-size:10px">${p.progress||0}%</span></div></td>
+    </tr>`;
+  }).join(""):'<tr><td colspan="10"><div class="empty">Không có dự án phù hợp.</div></td></tr>';
+}
+
+function renderPIC(){
+  const filter=$("picPersonFilter").value;
+  let arr=DATA.picSummary||[];
+  if(filter) arr=arr.filter(x=>x.pic===filter);
+  $("picGrid").innerHTML=arr.length?arr.map(x=>`
+    <div class="card pic-card">
+      <h3>${esc(x.pic)}</h3>
+      <div class="pic-meta">Phụ trách theo PIC_RD</div>
+      <div class="pic-meta">
+        <div class="mini-stat"><b>${x.projectCount}</b>Dự án</div>
+        <div class="mini-stat"><b>${x.taskCount}</b>Tổng task</div>
+        <div class="mini-stat"><b>${x.activeTaskCount}</b>Đang làm</div>
+      </div>
+      ${x.projects.map(p=>`
+        <div class="project-mini" onclick="openProject('${esc(p.projectId)}')">
+          <div class="project-mini-top"><span class="project-mini-name">${esc(p.projectName||p.projectId)}</span><span class="badge ${priorityClass(p.priority)}">${esc(p.priority||"—")}</span></div>
+          <div class="project-mini-sub">${esc(p.projectId)} · ${esc(p.currentPhase||"Chưa xác định")} · ${p.totalTasks||0} task · ${p.progress||0}%</div>
+        </div>`).join("")}
+    </div>`).join(""):'<div class="card empty" style="grid-column:1/-1">Chưa có dữ liệu PIC-RD.</div>';
+}
+
+function openProject(id){
+  const p=DATA.projects.find(x=>x.projectId===id);
+  if(!p)return;
+  $("modalTitle").textContent=p.projectName||"Chi tiết dự án";
+  $("modalId").textContent=p.projectId;
+  const phases=DATA.phases||[];
+  const currentOrder=p.currentPhaseOrder;
+  const timeline=phases.length?phases.map(ph=>{
+    const done=currentOrder!=null && ph.order<currentOrder;
+    const current=currentOrder!=null && ph.order===currentOrder;
+    return `<div class="phase ${done?'done':''} ${current?'current':''}">
+      <div class="phase-dot">${done?'✓':ph.order}</div><div class="phase-name">${esc(ph.name)}</div>
+    </div>`;
+  }).join(""):'<div class="empty">Không có master phase.</div>';
+  const tasks=p.tasks||[];
+  $("modalContent").innerHTML=`
+    <div class="detail-grid">
+      <div class="card info"><label>Category</label><strong>${esc(p.category||"—")}</strong></div>
+      <div class="card info"><label>Model</label><strong>${esc(p.model||"—")}</strong></div>
+      <div class="card info"><label>MOQ</label><strong>${p.moq??"—"}</strong></div>
+      <div class="card info"><label>NCC</label><strong>${esc(p.ncc||"—")}</strong></div>
+      <div class="card info"><label>Launch dự kiến</label><strong>${fmtDate(p.launch)}</strong></div>
+      <div class="card info"><label>Priority</label><strong><span class="badge ${priorityClass(p.priority)}">${esc(p.priority||"—")}</span></strong></div>
+      <div class="card info"><label>Project Status</label><strong><span class="badge ${statusClass(p.status)}">${esc(p.status||"—")}</span></strong></div>
+      <div class="card info"><label>Progress</label><strong>${p.progress||0}% · ${p.completedTasks||0}/${p.totalTasks||0} task</strong></div>
+    </div>
+    <div class="card timeline"><div class="section-head" style="margin-top:0"><div><h2>Timeline 9 giai đoạn</h2><p>Thứ tự lấy theo master Sheet2.</p></div></div><div class="timeline-row">${timeline}</div></div>
+    <div class="section-head"><div><h2>Danh sách task</h2><p>${tasks.length} task của dự án</p></div></div>
+    <div class="table-wrap">
+      <table style="min-width:1000px"><thead><tr><th>TASK</th><th>PIC</th><th>GIAI ĐOẠN</th><th>BẮT ĐẦU-KH</th><th>KẾT THÚC-KH</th><th>HOÀN THÀNH TT</th><th>HIỆN TRẠNG</th><th>NOTE</th></tr></thead>
+      <tbody>${tasks.length?tasks.map(t=>`<tr style="cursor:default">
+        <td style="font-weight:600">${esc(t.task||"—")}</td><td>${esc(t.pic||"—")}</td><td>${esc(t.phase||"—")}</td>
+        <td>${fmtDate(t.plannedStart)}</td><td>${fmtDate(t.plannedEnd)}</td><td>${fmtDate(t.actualEnd)}</td>
+        <td><span class="badge ${statusClass(t.status)}">${esc(t.status||"—")}</span></td><td class="muted">${esc(t.note||"")}</td>
+      </tr>`).join(""):'<tr><td colspan="8"><div class="empty">Không có task.</div></td></tr>'}</tbody></table>
+    </div>`;
+  $("modalBg").style.display="block";
+}
+
+document.querySelectorAll(".nav-item").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    document.querySelectorAll(".nav-item").forEach(x=>x.classList.remove("active"));
+    document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));
+    btn.classList.add("active");
+    $(btn.dataset.section).classList.add("active");
+    const meta={
+      overview:["Tổng quan dự án","Theo dõi nhanh tình trạng và mức độ ưu tiên của toàn bộ portfolio."],
+      projects:["Chi tiết dự án","Theo dõi danh sách, timeline và task của từng dự án."],
+      pic:["Dự án theo PIC-RD","Phân bổ workload dự án và task theo từng RD."]
+    };
+    $("pageTitle").textContent=meta[btn.dataset.section][0];
+    $("pageDesc").textContent=meta[btn.dataset.section][1];
+  });
+});
+document.querySelectorAll(".tab").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+    btn.classList.add("active");currentTab=btn.dataset.tab;renderProjects();
+  });
+});
+["projectSearch","categoryFilter","picFilter"].forEach(id=>$(id).addEventListener("input",renderProjects));
+$("picPersonFilter").addEventListener("change",renderPIC);
+$("refreshBtn").addEventListener("click",loadData);
+$("closeModal").addEventListener("click",()=>{$("modalBg").style.display="none"});
+$("modalBg").addEventListener("click",e=>{if(e.target===$("modalBg"))$("modalBg").style.display="none"});
+
+loadData();
+</script>
+</body>
+</html>
